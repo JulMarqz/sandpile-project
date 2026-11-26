@@ -138,4 +138,4 @@ def is_stable(pile: Pile) -> bool:
         for j in i:
             if j > 3:
                 return False
-        return True
+    return True

@@ -10,11 +10,7 @@ import sandpile as sandpile
 
 
 def main() -> None:
-    """Run the sandpile simulation and respond to user commands.
-50
-    >>> callable(main)
-    True
-    """
+    """Run the sandpile simulation and respond to user commands."""
     # Ask for a valid grid size
     while True:
         try:
