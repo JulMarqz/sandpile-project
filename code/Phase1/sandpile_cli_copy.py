@@ -113,6 +113,7 @@ def print_help() -> None:
 
 # functions for running cycles and showing history graph
 def runN(cycles, pile, view, rows, columns, grains_added, grains_lost, topplings, toppling_history, lost_history) -> int:
+    """ Run N cycles """
 
     for i in range(cycles):
         # choose random cell

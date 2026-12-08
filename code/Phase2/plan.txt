@@ -1,0 +1,30 @@
+SANDPILE PHASE 2 – TASK PLAN
+
+Task 1 (difficulty: easy-medium, code length: short)
+- Implement node.py (the foundation; every other file depends on it) -> Fatema (1)
+- Write test_node.py: constructor errors, properties, add_grain, topple -> Fatema (2)
+
+Task 2 (difficulty: medium, code length: medium)
+- Implement sandpile.py (everything except relax(), which comes in Task 3) -> Sara & Julia (1)
+- Write test_sandpile.py: constructor errors, square_grid, add_grain, properties  -> Fatema (3)
+
+Task 3 (difficulty: hard, code length: short)
+- Implement ScanRelaxer and StackRelaxer in relaxers.py -> Sara & Julia (2)
+- Finish relax() in sandpile.py -> Fatema (4)
+- Write test_relaxers.py: the most important test is that both relaxers
+  give the same heights and the same number of topplings -> Sara & Julia (3)
+
+Task 4 (difficulty: medium, code length: medium)
+- Step 1 (Section 6.1): count by hand which nodes each relaxer checks (no code) Julia (4) - evt. assistance fra en anden.
+- Implement experiment.py: Steps 2 and 3 (Sections 6.2–6.3) Julia (4)
+- Make the tables, plots and slow-down factors for the report (Section 6.4)
+
+Task 5 (difficulty: medium, code length: long) 
+- Implement sandpile_cli.py: startup questions, all commands, view, history plots - Fatema & Sara (5, 4)
+- Test the input-checking functions (test_cli.py) 
+
+Task 6 – everyone
+- Write the report (max 8 pages): structure + class diagram, relaxers,
+  testing, efficiency study, random-graph observation
+- Zip the code folder + report as group_XX.zip
+
