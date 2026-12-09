@@ -15,7 +15,7 @@ class Sandpile:
         self._sink_edges = sink_edges
         self._grains_added = 0
 
-        self._nodes = []
+        self._nodes: list[Node] = []
 
         for p, n, s in zip(positions, neighbours, sink_edges):
             self._nodes.append(Node(p, n, s)) # may be changed
