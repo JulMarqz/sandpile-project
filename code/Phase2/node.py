@@ -27,18 +27,20 @@ class Node:
 
     @property 
     def height(self):
-        ...
+        return self._height
 
     @property
     def threshold(self):
-        ...
+        return len(self.neighbours) + self.sink_edges
 
     @property
     def is_unstable(self):
-        ...
+        return self.height >= self.threshold
 
     def topple(self):
-        ...
+        if self.is_unstable:
+            self._height -= self.threshold
+
 
     def add_grain(self):
-        ...
+        self._height += 1
