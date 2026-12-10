@@ -91,51 +91,79 @@ class Sandpile:
 
 
     @property
-    def size(self):
+    def size(self) -> int:
         """ The number of nodes."""
         return len(self._nodes)
 
     @property
-    def grains_added(self):
+    def grains_added(self) -> int:
         """ Grains added so far (counter)"""
-        
+        return self._grains_added
 
     @property
-    def grains_lost(self):
+    def grains_lost(self) -> int:
         """ Grains lost to the sink so far (counter) """
-        ...
+        return self._grains_lost
 
     @property
-    def topplings(self):
+    def topplings(self) -> int:
         """ Topplings so far """
-        ...
+        return self._topplings
 
     @property
-    def is_stable(self):
-        """ Checks whether node is unstable """
-        ...
+    def is_stable(self) -> bool:
+        """ Returns True if no node is unstable """
+        for node in self._nodes:
+            if node.is_unstable:
+                return False
+        return True
 
     @property
-    def centre_node(self):
+    def centre_node(self) -> int:
         """Number of the node closest to the middle of the smallest rectangle containing all positions."""
-        ...
+        if self.size == 0:
+            raise ValueError("An empty pile has no centre node.")
 
+        xs = []
+        ys = []
+
+        for node in self._nodes:
+            xs.append(node.position[0])
+            ys.append(node.position[1])
+
+        centre_x = (max(xs) + min(xs)) / 2
+        centre_y = (max(ys) + min(ys)) / 2
+
+        closest_node = 0
+        closest_distance = float("inf")
+
+        for i in range(self.size):
+            x, y = self._nodes[i].position
+            distance = ((x - centre_x) ** 2 + (y - centre_y) ** 2)
+
+            if distance < closest_distance:
+                shortest_distance = distance
+                closest_node = i
+
+        return closest_node
+
+    
     @property
-    def heights(self):
+    def heights(self) -> list[int]:
         """ List with the height of each node """
-        ...
+        return [node.height for node in self._nodes]
 
     @property
-    def positions(self):
+    def positions(self) -> list[tuple[float, float]]:
         """ List with the position of each node """
-        ...
+        return [node.position for node in self._nodes]
 
     @property
-    def thresholds(self):
+    def thresholds(self) -> list[int]:
         """ List with the threshold of each node."""
-        ...
+        return [node.threshold for node in self._nodes]
 
     @property
-    def neighbours(self):
+    def neighbours(self) -> list[list[int]]:
         """ List with the neighbours of each node """
-        ...
+        return [node.neighbours for node in self._nodes]
