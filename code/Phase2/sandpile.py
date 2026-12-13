@@ -6,27 +6,37 @@ from sandpile_support.graphs import random_geometric_graph
 class Sandpile:
 
     def __init__(self, positions: list[tuple[float, float]], neighbours: list[tuple[int, ...]], sink_edges: list[int]):
-        
-        if not (len(positions) == len(neighbours) == len(sink_edges)):
-                   raise ValueError("The three list must have same length")
-        
         self._positions = positions
         self._neighbours = neighbours
         self._sink_edges = sink_edges
         self._grains_added = 0
+        self._validate()
+        self._nodes = self._create_nodes()
 
-        self._nodes: list[Node] = []
 
-        for p, n, s in zip(positions, neighbours, sink_edges):
-            self._nodes.append(Node(p, n, s)) # may be changed
+    def _validate(self):
+        """ Check whether the three lists are of equal length """
+        if not (len(self._positions) == len(self._neighbours) == len(self._sink_edges)):
+            raise ValueError("The three list must have same length")
+
+    def _create_nodes(self):
+        """ Create one Node for each position."""
+        nodes: list[Node] = []
+        for p, n, s in zip(self._positions, self._neighbours, self._sink_edges):
+            nodes.append(Node(p, n, s))
+        return nodes
+
 
     @classmethod
     def square_grid(cls, rows: int, columns: int):
-        """ Creates the grid """
+        """ Create a sandpile on a rectangular grid with the given number of rows and columns.
+        Nodes are numbered row by row, so the node at row r, column c has index
+        r * columns + c
+        """
 
         # check whether rows and columns are positive
-        if rows <= 0 or columns <= 0:
-            raise ValueError("Rows and columns must be positive")
+        if not isinstance(rows, int) or not isinstance(columns, int) or rows <= 0 or columns <= 0:
+            raise ValueError("Rows and columns must be positive integers")
 
         positions, neighbours, sink_edges = [], [], []
 
@@ -35,9 +45,8 @@ class Sandpile:
             for c in range(columns):
                 positions.append((r, c)) 
 
-
-        # check neighbours of each node
-        for c, r in positions:
+        # check neighbours of each node, if there is no neighbour, a sink edge is incremented
+        for r, c in positions:
             node_neighbours = [] # temporary for the current node    
             sink_edge = 0  # temporary for the current node
 
@@ -68,7 +77,7 @@ class Sandpile:
             neighbours.append(node_neighbours)
             sink_edges.append(sink_edge)
 
-        return cls(positions, neighbours, sink_edge)
+        return cls(positions, neighbours, sink_edges)
         
 
     @classmethod
