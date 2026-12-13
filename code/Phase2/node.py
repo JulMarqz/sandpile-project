@@ -3,7 +3,7 @@
 
 
 class Node:
-    """Represent a node with a position, neighbours, sink edges and height."""
+    """A node with a position, neighbours, sink edges and grains."""
 
     def __init__(
         self,
@@ -11,58 +11,33 @@ class Node:
         neighbours: tuple[int, ...],
         sink_edges: int
     ) -> None:
-        """Initialize a node with a height of zero.
+        """Create a new node with spatial coordinates position,
+        connected to the nodes with indices in neighbours,
+        with sink_edges edges leading to the sink and an
+        initial height of zero.
 
-        Args:
-            position: The coordinates of the node.
-            neighbours: The indices of neighbouring nodes.
-            sink_edges: The number of edges leading to the sink.
-
-        Returns:
-            None.
-
-        Raises:
-            ValueError: If sink_edges is negative or
-                the node has no edges.
+        Raise ValueError if sink_edges is negative or if
+        the node has no edges at all.
         """
-        self._check_edges(neighbours, sink_edges)
+        if sink_edges < 0:
+            raise ValueError("The number of sink edges cannot be negative.")
+
+        if len(neighbours) + sink_edges == 0:
+            raise ValueError("A node must have at least one edge.")
+
         self.position = position
         self.neighbours = tuple(neighbours)
         self.sink_edges = sink_edges
         self._height = 0
 
-    @staticmethod
-    def _check_edges(
-        neighbours: tuple[int, ...],
-        sink_edges: int
-    ) -> None:
-        """Validate the edges of a node.
-
-        Args:
-            neighbours: The indices of neighbouring nodes.
-            sink_edges: The number of edges leading to the sink.
-
-        Returns:
-            None.
-
-        Raises:
-            ValueError: If sink_edges is negative or
-                the node has no edges.
-        """
-        if sink_edges < 0:
-            raise ValueError("Sink edges cannot be negative.")
-
-        if len(neighbours) + sink_edges == 0:
-            raise ValueError("A node must have at least one edge.")
-
     @property
     def height(self) -> int:
-        """Return the current number of grains in the node."""
+        """Return the number of grains in the node."""
         return self._height
 
     @property
     def threshold(self) -> int:
-        """Return the total number of neighbours and sink edges."""
+        """Return the total number of neighbour edges and sink edges."""
         return len(self.neighbours) + self.sink_edges
 
     @property
@@ -70,22 +45,15 @@ class Node:
         """Return True if the height is at least the threshold."""
         return self.height >= self.threshold
 
+    def add_grain(self) -> None:
+        """Add one grain to the node without returning a value."""
+        self._height += 1
+
     def topple(self) -> int:
-        """Remove grains from an unstable node.
+        """Remove threshold grains and return the number lost to the sink.
 
-        The node is assumed to be unstable.
-        The relaxer distributes grains to the neighbours.
-
-        Returns:
-            The number of grains lost through sink edges.
+        The node is assumed to be unstable. The relaxer distributes
+        grains to the neighbours.
         """
         self._height -= self.threshold
         return self.sink_edges
-
-    def add_grain(self) -> None:
-        """Add one grain to the node.
-
-        Returns:
-            None.
-        """
-        self._height += 1
