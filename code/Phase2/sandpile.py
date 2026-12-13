@@ -43,10 +43,10 @@ class Sandpile:
         # stores the positions of each node
         for r in range(rows):
             for c in range(columns):
-                positions.append((r, c)) 
+                positions.append((c, r)) 
 
         # check neighbours of each node, if there is no neighbour, a sink edge is incremented
-        for r, c in positions:
+        for c, r in positions:
             node_neighbours = [] # temporary for the current node    
             sink_edge = 0  # temporary for the current node
 
@@ -78,7 +78,6 @@ class Sandpile:
             sink_edges.append(sink_edge)
 
         return cls(positions, neighbours, sink_edges)
-        
 
     @classmethod
     def random_graph(cls, size: int, mean_degree: float, seed: int):
@@ -96,8 +95,14 @@ class Sandpile:
 
     def relax(self, relaxer: Relaxer) -> tuple[int, int]:
         """Relax the pile, update the counters, and return topplings and lost grains """
-        ... # skal først laves senere, spring over for nu
+        
+        number_of_topplings, number_of_lost_grains = relaxer.relax(self._nodes)
 
+        self._topplings += number_of_topplings
+        self._grains_lost += number_of_lost_grains
+
+        return number_of_topplings, number_of_lost_grains
+        
 
     @property
     def size(self) -> int:
