@@ -30,6 +30,8 @@ class TestNode(unittest.TestCase):
         """Test that the threshold is calculated correctly."""
         n = Node((0, 0), (1, 2), 1)
         self.assertEqual(n.threshold, 3)  # 2 neighbours + 1 sink edge
+        n = Node((0, 0), (1, 2, 3, 4), 0)
+        self.assertEqual(n.threshold, 4)
 
 
     def test_is_unstable(self) -> None:
@@ -38,10 +40,12 @@ class TestNode(unittest.TestCase):
         self.assertFalse(n.is_unstable)
         n.add_grain()
         n.add_grain()
+        self.assertFalse(n.is_unstable)
         n.add_grain()
         self.assertTrue(n.is_unstable)
         n.add_grain()
         self.assertTrue(n.is_unstable)
+       
 
   
     def test_add_grain(self) -> None:
@@ -64,6 +68,17 @@ class TestNode(unittest.TestCase):
         grains_lost = n.topple()
         self.assertEqual(grains_lost, 1)  # Should return the number of sink edges
         self.assertEqual(n.height, 0)  # Height should be reduced by threshold (3)
+        n = Node((0, 0), (1, 2, 3), 2)
+        n.add_grain()
+        n.add_grain()
+        n.add_grain()
+        n.add_grain()  
+        n.add_grain() 
+        n.add_grain() # Now height is 6, which is greater than threshold
+        self.assertTrue(n.is_unstable)
+        grains_lost = n.topple()
+        self.assertEqual(grains_lost, 2)  # Should return the number of grains_lost
+        self.assertEqual(n.height, 1)  # Height should be reduced by threshold (5)
 
    
     def test_read_only_properties(self) -> None:
