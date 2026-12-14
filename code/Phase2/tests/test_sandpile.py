@@ -213,5 +213,70 @@ class TestSandpile(unittest.TestCase):
         self.assertEqual(relaxer.relax.call_count, 2)
 
 
+#Unittest.docx s. 13-14: 
+    def test_read_only_properties(self) -> None:
+        """ Test that read-only properties cannot be set. """
+
+        pile = Sandpile.square_grid(2, 2)
+
+        with self.assertRaises(AttributeError):
+            pile.size = 10
+
+        with self.assertRaises(AttributeError):
+            pile.grains_added = 5
+
+        with self.assertRaises(AttributeError):
+            pile.grains_lost = 3
+
+        with self.assertRaises(AttributeError):
+            pile.topplings = 7
+
+        with self.assertRaises(AttributeError):
+            pile.is_stable = False
+
+        with self.assertRaises(AttributeError):
+            pile.centre_node = 1
+
+        with self.assertRaises(AttributeError):
+            pile.positions = [(0, 0), (1, 0)]
+
+        with self.assertRaises(AttributeError):
+            pile.heights = [1, 2, 3, 4]
+
+        with self.assertRaises(AttributeError):
+            pile.thresholds = [2, 3, 4, 5]
+
+        with self.assertRaises(AttributeError):
+            pile.neighbours = [[1], [0], [3], [2]]
+
+    # Unittest.docx, pp. 8-9; Phase2_2026.pdf, p. 5, section 3.4
+    def test_independent_lists(self) -> None:
+        """ Test that modifying the returned lists does not affect the pile. """
+
+        pile = Sandpile.square_grid(2, 2)
+
+        # modify the returned positions list
+        positions = pile.positions
+        positions.append((99, 99))
+        self.assertEqual(pile.positions, [(0, 0), (1, 0), (0, 1), (1, 1)])
+
+        # modify the returned heights list
+        heights = pile.heights
+        heights[0] = 99
+        self.assertEqual(pile.heights, [0, 0, 0, 0])
+
+        # modify the returned thresholds list
+        thresholds = pile.thresholds
+        thresholds[0] = 99
+        self.assertEqual(pile.thresholds, [4, 4, 4, 4])
+
+        # modify the returned neighbours list
+        neighbours = pile.neighbours
+        neighbours.append([99])
+        self.assertEqual(len(pile.neighbours), 4)
+
+
+
 if __name__ == "__main__":
     unittest.main()
+    
