@@ -5,6 +5,8 @@ from relaxers import ScanRelaxer, StackRelaxer
 from sandpile import Sandpile
 
 
+# for all tests below the threshold is 4. 
+
 class TestScanRelaxer(unittest.TestCase):
 
     def test_already_stable(self):
@@ -21,7 +23,6 @@ class TestScanRelaxer(unittest.TestCase):
                  Node((0, 2), (3, 7), 2), Node((1, 2), (4, 6, 8), 1), Node((2, 2), (5, 7), 2)]
         [nodes[4].add_grain() for i in range(5)] 
         self.assertEqual(ScanRelaxer().relax(nodes), (1, 0))
-        
 
     def test_topple_corner(self):
         """ Test a corner node """
@@ -31,12 +32,11 @@ class TestScanRelaxer(unittest.TestCase):
         self.assertEqual(ScanRelaxer().relax(nodes), (1, 2))
 
     def test_topple_border(self):
-        """ Test a borner node """
+        """ Test a border node """
         nodes = [Node((0, 0), (3, 1), 2), Node((1, 0), (0, 2, 4), 1), Node((2, 0), (5, 1), 2),
                 Node((0, 1), (0, 4), 2), Node((1, 1), (1, 3, 5), 1), Node((2, 1), (4, 2), 2)]
-        [nodes[3].add_grain() for i in range(5)] 
+        [nodes[4].add_grain() for i in range(5)] 
         self.assertEqual(ScanRelaxer().relax(nodes), (1, 1))
-
 
     def test_topple_several(self):
         """ Test multiple topples """
@@ -71,12 +71,11 @@ class TestStackRelaxer(unittest.TestCase):
         self.assertEqual(StackRelaxer().relax(nodes), (1, 2))
 
     def test_topple_border(self):
-        """ Test a borner node """
+        """ Test a border node """
         nodes = [Node((0, 0), (3, 1), 2), Node((1, 0), (0, 2, 4), 1), Node((2, 0), (5, 1), 2),
                 Node((0, 1), (0, 4), 2), Node((1, 1), (1, 3, 5), 1), Node((2, 1), (4, 2), 2)]
-        [nodes[3].add_grain() for i in range(5)]
+        [nodes[4].add_grain() for i in range(5)]
         self.assertEqual(StackRelaxer().relax(nodes), (1, 1))
-
 
     def test_topple_several(self):
         """ Test multiple topples """
@@ -89,7 +88,7 @@ class TestStackRelaxer(unittest.TestCase):
 def make_pile() -> Sandpile:
     """Return a 5 x 5 grid with 50 grains on the centre node."""
     pile = Sandpile.square_grid(5, 5)
-    [pile.add_grain(pile.centre_node) for i in range(50)]
+    [pile.add_grain(12) for i in range(50)]
     return pile
 
 
@@ -99,27 +98,25 @@ class TestRelaxers(unittest.TestCase):
         """Test that both relaxers produce the same final heights."""
         scan_pile = make_pile()
         stack_pile = make_pile()
-        scan_pile.relax(ScanRelaxer())
-        stack_pile.relax(StackRelaxer())
+        ScanRelaxer().relax(scan_pile.nodes)
+        StackRelaxer().relax(stack_pile.nodes)
         self.assertEqual(scan_pile.heights, stack_pile.heights)
 
     def test_same_topplings(self):
-        """Test that both relaxers perform the same number of topplings."""
+        """Test that both relaxers output same number of topplings."""
         scan_pile = make_pile()
         stack_pile = make_pile()
-        number_of_topplings_scan = scan_pile.relax(ScanRelaxer())[0]
-        number_of_topplings_stack  = stack_pile.relax(ScanRelaxer())[0]
+        number_of_topplings_scan = ScanRelaxer().relax(scan_pile.nodes)[0]
+        number_of_topplings_stack  = StackRelaxer().relax(stack_pile.nodes)[0]
         self.assertEqual(number_of_topplings_scan, number_of_topplings_stack)
 
     def test_same_lost_grains(self):
-        """Test that both relaxers perform the same number of topplings."""
+        """Test that both relaxers output same number of lost grains."""
         scan_pile = make_pile()
         stack_pile = make_pile()
-        number_of_lost_grains_scan = scan_pile.relax(ScanRelaxer())[1]
-        number_of_lost_grains_stack  = stack_pile.relax(ScanRelaxer())[1]
+        number_of_lost_grains_scan = ScanRelaxer().relax(scan_pile.nodes)[1]
+        number_of_lost_grains_stack  = StackRelaxer().relax(stack_pile.nodes)[1]
         self.assertEqual(number_of_lost_grains_scan, number_of_lost_grains_stack)
-
-
 
 if __name__ == "__main__":
     unittest.main()

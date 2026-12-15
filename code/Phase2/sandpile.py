@@ -181,3 +181,8 @@ class Sandpile:
     def neighbours(self) -> list[list[int]]:
         """ List with the neighbours of each node """
         return [node.neighbours for node in self._nodes]
+
+    @property
+    def nodes(self):
+        """ The list of nodes in the pile """
+        return self._nodes
