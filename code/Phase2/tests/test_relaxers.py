@@ -24,28 +24,28 @@ class TestScanRelaxer(unittest.TestCase):
         nodes = [Node((0, 0), (3, 1), 2), Node((1, 0), (4, 0, 2), 1), Node((2, 0), (5, 1), 2),
                  Node((0, 1), (0, 6, 4), 1), Node((1, 1), (1, 7, 3, 5), 0), Node((2, 1), (2, 8, 4), 1),
                  Node((0, 2), (3, 7), 2), Node((1, 2), (4, 6, 8), 1), Node((2, 2), (5, 7), 2)]
-        [nodes[4].add_grain() for i in range(5)] 
+        [nodes[4].add_grain() for _ in range(5)] 
         self.assertEqual(ScanRelaxer().relax(nodes), (1, 0))
 
     def test_topple_corner(self):
         """ Test a corner node """
         nodes = [Node((0, 0), (1, 2), 2), Node((1, 0), (0, 3), 2),
                  Node((0, 1), (0, 3), 2), Node((1, 1), (1, 2), 2)]
-        [nodes[0].add_grain() for i in range(5)] 
+        [nodes[0].add_grain() for _ in range(5)] 
         self.assertEqual(ScanRelaxer().relax(nodes), (1, 2))
 
     def test_topple_border(self):
         """ Test a border node """
         nodes = [Node((0, 0), (3, 1), 2), Node((1, 0), (0, 2, 4), 1), Node((2, 0), (5, 1), 2),
                 Node((0, 1), (0, 4), 2), Node((1, 1), (1, 3, 5), 1), Node((2, 1), (4, 2), 2)]
-        [nodes[4].add_grain() for i in range(5)] 
+        [nodes[4].add_grain() for _ in range(5)] 
         self.assertEqual(ScanRelaxer().relax(nodes), (1, 1))
 
     def test_topple_several(self):
         """ Test multiple topples """
         nodes = [Node((0, 0), (1, 2), 2), Node((1, 0), (0, 3), 2),
                  Node((0, 1), (0, 3), 2), Node((1, 1), (1, 2), 2)]
-        [nodes[0].add_grain() for i in range(8)] 
+        [nodes[0].add_grain() for _ in range(8)] 
         self.assertEqual(ScanRelaxer().relax(nodes), (2, 4))
 
 
@@ -65,35 +65,35 @@ class TestStackRelaxer(unittest.TestCase):
         nodes = [Node((0, 0), (3, 1), 2), Node((1, 0), (4, 0, 2), 1), Node((2, 0), (5, 1), 2),
                  Node((0, 1), (0, 6, 4), 1), Node((1, 1), (1, 7, 3, 5), 0), Node((2, 1), (2, 8, 4), 1),
                  Node((0, 2), (3, 7), 2), Node((1, 2), (4, 6, 8), 1), Node((2, 2), (5, 7), 2)]
-        [nodes[4].add_grain() for i in range(5)] 
+        [nodes[4].add_grain() for _ in range(5)] 
         self.assertEqual(StackRelaxer().relax(nodes), (1, 0))
 
     def test_topple_corner(self):
         """ Test a corner node """
         nodes = [Node((0, 0), (1, 2), 2), Node((1, 0), (0, 3), 2),
                  Node((0, 1), (0, 3), 2), Node((1, 1), (1, 2), 2)]
-        [nodes[0].add_grain() for i in range(5)] 
+        [nodes[0].add_grain() for _ in range(5)] 
         self.assertEqual(StackRelaxer().relax(nodes), (1, 2))
 
     def test_topple_border(self):
         """ Test a border node """
         nodes = [Node((0, 0), (3, 1), 2), Node((1, 0), (0, 2, 4), 1), Node((2, 0), (5, 1), 2),
                 Node((0, 1), (0, 4), 2), Node((1, 1), (1, 3, 5), 1), Node((2, 1), (4, 2), 2)]
-        [nodes[4].add_grain() for i in range(5)]
+        [nodes[4].add_grain() for _ in range(5)]
         self.assertEqual(StackRelaxer().relax(nodes), (1, 1))
 
     def test_topple_several(self):
         """ Test multiple topples """
         nodes = [Node((0, 0), (1, 2), 2), Node((1, 0), (0, 3), 2),
                  Node((0, 1), (0, 3), 2), Node((1, 1), (1, 2), 2)]
-        [nodes[0].add_grain() for i in range(8)]
+        [nodes[0].add_grain() for _ in range(8)]
         self.assertEqual(StackRelaxer().relax(nodes), (2, 4))
 
 
 def make_pile() -> Sandpile:
     """Return a 5 x 5 grid with 50 grains on the centre node."""
     pile = Sandpile.square_grid(5, 5)
-    [pile.add_grain(12) for i in range(50)]
+    [pile.add_grain(12) for _ in range(50)]
     return pile
 
 

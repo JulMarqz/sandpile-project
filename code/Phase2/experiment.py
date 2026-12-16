@@ -84,6 +84,7 @@ def print_memory_table(relaxer: Relaxer, settings: list[tuple[int, int]],
 
     print()
 
+
 if __name__ == '__main__':
     step2 = [(500, 61), (1000, 61), (2000, 61), (4000, 61)]
     step3 = [(1000, 31), (1000, 61), (1000, 121)]
@@ -104,7 +105,39 @@ if __name__ == '__main__':
         print("Memory complexity")
         print_memory_table(relaxer, step3)
 
-    # Step 4
+
+    ##################### Step 4 comparison analysis ####################################
     
+    # Step 4: Slow-down: 61 x 61 grid with 1000 grains
+    grid_scan_time = time_complexity(ScanRelaxer(), [(1000, 61)], sandpile_object)[0][0]
+    grid_stack_time = time_complexity(StackRelaxer(), [(1000, 61)], sandpile_object)[0][0]
+    grid_scan_memory = memory_complexity(ScanRelaxer(), [(1000, 61)], sandpile_object)[0]
+    grid_stack_memory = memory_complexity(StackRelaxer(), [(1000, 61)], sandpile_object)[0]
+
+    print("--- Slow-down: 61 x 61 grid, 1000 grains ---")
+    print("----------- Time Complexity --------------")
+    print(f"{'scan (s)':>10} {'stack (s)':>10}")
+    print(f"{grid_scan_time:>10.4f} {grid_stack_time:>10.4f}")
+    print(f"Scan is {grid_scan_time / grid_stack_time:.1f} times slower\n")
+    print("----------- Memory Complexity ------------")
+    print(f"{'scan (KiB)':>10} {'stack (KiB)':>11}")
+    print(f"{grid_scan_memory:>10.2f} {grid_stack_memory:>11.2f}")
+    print(f"Stack uses {grid_stack_memory / grid_scan_memory:.1f} times more memory\n")
+
+    # Step 4, part 1: slow-down on the random graph with 2000 nodes and 500 grains
+    random_scan_time = time_complexity(ScanRelaxer(), [(500, 2000)], random_graph_object)[0][0]
+    random_stack_time = time_complexity(StackRelaxer(), [(500, 2000)], random_graph_object)[0][0]
+    random_scan_memory = memory_complexity(ScanRelaxer(), [(500, 2000)], random_graph_object)[0]
+    random_stack_memory = memory_complexity(StackRelaxer(), [(500, 2000)], random_graph_object)[0]
+
+    print("--- Slow-down: random graph, 2000 nodes, 500 grains ---")
+    print("----------- Time Complexity --------------")
+    print(f"{'scan (s)':>10} {'stack (s)':>10}")
+    print(f"{random_scan_time:>10.4f} {random_stack_time:>10.4f}")
+    print(f"Scan is {random_scan_time / random_stack_time:.1f} times slower\n")
+    print("----------- Memory Complexity ------------")
+    print(f"{'scan (KiB)':>10} {'stack (KiB)':>11}")
+    print(f"{random_scan_memory:>10.2f} {random_stack_memory:>11.2f}")
+    print(f"Stack uses {random_stack_memory / random_scan_memory:.1f} times more memory\n")
 
 
