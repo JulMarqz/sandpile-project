@@ -94,6 +94,7 @@ class TestSandpile(unittest.TestCase):
         self.assertEqual(sorted(neighbours[1]), [0, 2, 4]) # edge
         self.assertEqual(sorted(neighbours[4]), [1, 3, 5, 7]) # centre
 
+
         # changing the returned list should not affect the pile
         neighbours[0].append(99)
         self.assertEqual(sorted(pile.neighbours[0]), [1, 3])

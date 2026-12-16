@@ -8,6 +8,9 @@ from sandpile import Sandpile
 # for all tests below the threshold is 4. 
 
 class TestScanRelaxer(unittest.TestCase):
+    def test_name(self):
+        "Test scanner name"
+        self.assertEqual(ScanRelaxer().name, "scan")
 
     def test_already_stable(self):
         """Test that it is already stable, doesn't topple anything """
@@ -47,6 +50,8 @@ class TestScanRelaxer(unittest.TestCase):
 
 
 class TestStackRelaxer(unittest.TestCase):
+    def test_name(self):
+        self.assertEqual(StackRelaxer().name, 'stack')
 
     def test_already_stable(self):
         """Test that it is already stable, doesn't topple anything """
