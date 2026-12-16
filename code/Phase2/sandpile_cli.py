@@ -100,20 +100,13 @@ def main() -> None:
 
 # Command validation (Phase 2, p. 3, Section 3.1)
 def check_command(command: list[str], size: int, pile_type: str) -> None:
-    """Check whether a command is valid.
+    """Check whether command is valid for a sandpile with
+    the given size and pile_type.
 
-    Args:
-        command: The command entered by the user.
-        size: The number of nodes in the sandpile.
-        pile_type: The type of sandpile.
-
-    Returns:
-        None.
-
-    Raises:
-        ValueError: If the command or its values are invalid.
+    Return None if the command is valid.
+    Raise ValueError if the command or its values are invalid.
     """
-
+   
     if not command:
         raise ValueError("Please enter a command.")
 
