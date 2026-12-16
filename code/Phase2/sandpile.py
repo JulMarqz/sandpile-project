@@ -10,6 +10,8 @@ class Sandpile:
         self._neighbours = neighbours
         self._sink_edges = sink_edges
         self._grains_added = 0
+        self._topplings = 0
+        self._grains_lost = 0
         self._validate()
         self._nodes = self._create_nodes()
 
@@ -83,7 +85,7 @@ class Sandpile:
     def random_graph(cls, size: int, mean_degree: float, seed: int):
         """Create a random geometric graph using the supplied generator."""
 
-        positions, neighbours, sink_edges = random_geometric_graph(cls.size, cls.mean_degree, cls.seed)
+        positions, neighbours, sink_edges = random_geometric_graph(size, mean_degree, seed)
         return cls(positions, neighbours, sink_edges)
 
 
@@ -156,7 +158,7 @@ class Sandpile:
             distance = ((x - centre_x) ** 2 + (y - centre_y) ** 2)
 
             if distance < closest_distance:
-                shortest_distance = distance
+                closest_distance = distance
                 closest_node = i
 
         return closest_node
