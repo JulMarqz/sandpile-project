@@ -7,13 +7,15 @@ from sandpile import Sandpile
 def sandpile_object(grains: int, size: int) -> Sandpile:
     """ Creates a sandpile object and adds grains to the centre node"""
     pile = Sandpile.square_grid(size, size)
-    [pile.add_grain(pile.centre_node) for _ in range(grains)]  # add grains to center node.
+    centre = pile.centre_node
+    [pile.add_grain(centre) for _ in range(grains)]  # add grains to center node.
     return pile
 
 def random_graph_object(grains: int, size: int) -> Sandpile:
     """ Creates a random graph with size nodes and adds grains to its centre node """
     pile = Sandpile.random_graph(size, 6, seed=1)
-    [pile.add_grain(pile.centre_node) for _ in range(grains)]
+    centre = pile.centre_node
+    [pile.add_grain(centre) for _ in range(grains)]
     return pile
 
 def time_complexity(relaxer: Relaxer, settings: list[tuple[int, int]],
@@ -63,11 +65,11 @@ def print_time_table(relaxer: Relaxer, settings: list[tuple[int, int]],
     """ Prints the table for the time complexity """
     times, topplings, lost_grains = time_complexity(relaxer, settings, make_pile)
 
-    print(relaxer.name)
     print(f"{'grains':>7} {'size':>5} {'topplings':>10} {'ratio':>6} {'lost_grains':>12} {'time (s)':>10} {'ratio':>6}")
-    for (g, size), top, top_ratio, lost, t, t_ratio in zip(settings, topplings, ratios(topplings),
-                                                          lost_grains, times, ratios(times)):
+
+    for (g, size), top, top_ratio, lost, t, t_ratio in zip(settings, topplings, ratios(topplings), lost_grains, times, ratios(times)):
         print(f"{g:>7} {size:>5} {top:>10} {top_ratio:>6} {lost:>12} {t:>10.4f} {t_ratio:>6}")
+        
     print()
 
 
@@ -76,35 +78,33 @@ def print_memory_table(relaxer: Relaxer, settings: list[tuple[int, int]],
     """ Prints the table for memory complexity """
     peak_memory = memory_complexity(relaxer, settings, make_pile)
 
-    print(relaxer.name)
     print(f"{'grains':>7} {'size':>5} {'peak KiB':>10} {'ratio':>6}")
     for (g, size), pk, pk_ratio in zip(settings, peak_memory, ratios(peak_memory)):
         print(f"{g:>7} {size:>5} {pk:>10.2f} {pk_ratio:>6}")
+
     print()
-
-
 
 if __name__ == '__main__':
     step2 = [(500, 61), (1000, 61), (2000, 61), (4000, 61)]
     step3 = [(1000, 31), (1000, 61), (1000, 121)]
 
     # Step 2: fixed 61 x 61 grid, doubling the grains
-    print("=== Step 2: 61 x 61 grid, doubling the grains ===\n")
+    print("--- Step 2: fixed grid size 61 x 61, doubling the grains ---")
     for relaxer in (ScanRelaxer(), StackRelaxer()):
-        print("Time complexity")
+        print(f"Time complexity: {relaxer.name}")
         print_time_table(relaxer, step2)
-        print("Memory complexity")
+        print(f"Memory complexity: {relaxer.name}")
         print_memory_table(relaxer, step2)
 
-    # Step 3: fixed 1000 grains, doubling the grid size
-    print("=== Step 3: 1000 grains, grid sizes 31, 61, 121 ===\n")
+    # Step 3: doubling the grid size, fixed 1000 grains
+    print("---- Step 3: grid sizes 31, 61, 121, fixed 1000 grains ----")
     for relaxer in (ScanRelaxer(), StackRelaxer()):
         print("Time complexity")
         print_time_table(relaxer, step3)
         print("Memory complexity")
         print_memory_table(relaxer, step3)
 
-
+    # Step 4
     
 
 
