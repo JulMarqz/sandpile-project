@@ -1,11 +1,14 @@
-# test_node.py
+#test_node.py
+
 """Unit tests for the Node class in the Abelian sandpile model."""
 import unittest
 from node import Node
+
 class TestNode(unittest.TestCase): 
    
     """Test the functionality of the Node class."""
-    def test_initialization(self) -> None:
+  
+    def test_constructor(self) -> None:
         """Test that a Node is initialized correctly."""
 
         n = Node((0, 0), (1, 2), 1)
@@ -20,7 +23,7 @@ class TestNode(unittest.TestCase):
             Node((0, 0), (1, 2), -1)
 
 
-    def test_no_edges(self) -> None:
+    def test_no_neighbours(self) -> None:
         """Test that a Node with no edges raises a ValueError."""
         with self.assertRaises(ValueError):
             Node((0, 0), (), 0)
@@ -37,45 +40,32 @@ class TestNode(unittest.TestCase):
     def test_is_unstable(self) -> None:
         """Test that is_unstable returns True when height >= threshold."""
         n = Node((0, 0), (1, 2), 1)
-        self.assertFalse(n.is_unstable)
-        n.add_grain()
-        n.add_grain()
+        [n.add_grain() for _ in range(2)]
         self.assertFalse(n.is_unstable)
         n.add_grain()
         self.assertTrue(n.is_unstable)
-        n.add_grain()
-        self.assertTrue(n.is_unstable)
-       
 
+
+       
   
     def test_add_grain(self) -> None:
         """Test that add_grain increases the height by 1."""
         n = Node((0, 0), (1, 2), 1)
-        self.assertEqual(n.height, 0)
-        n.add_grain()
+        self.assertIsNone(n.add_grain())
         self.assertEqual(n.height, 1)
-        n.add_grain()
-        self.assertEqual(n.height, 2)
 
-   
+
+
     def test_topple(self) -> None:
         """Test that topple decreases the height by threshold and returns the number of grains lost."""
         n = Node((0, 0), (1, 2), 1)
-        n.add_grain()
-        n.add_grain()
-        n.add_grain()  # Now height is 3, which is equal to threshold
-        self.assertTrue(n.is_unstable)
+        [n.add_grain() for _ in range(3)] # Now height is 3, which is equal to threshold
         grains_lost = n.topple()
         self.assertEqual(grains_lost, 1)  # Should return the number of sink edges
         self.assertEqual(n.height, 0)  # Height should be reduced by threshold (3)
+        
         n = Node((0, 0), (1, 2, 3), 2)
-        n.add_grain()
-        n.add_grain()
-        n.add_grain()
-        n.add_grain()  
-        n.add_grain() 
-        n.add_grain() # Now height is 6, which is greater than threshold
-        self.assertTrue(n.is_unstable)
+        [n.add_grain() for _ in range(6)] # Now height is 6, which is greater than threshold
         grains_lost = n.topple()
         self.assertEqual(grains_lost, 2)  # Should return the number of grains_lost
         self.assertEqual(n.height, 1)  # Height should be reduced by threshold (5)

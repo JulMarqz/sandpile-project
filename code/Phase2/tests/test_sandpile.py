@@ -214,7 +214,7 @@ class TestSandpile(unittest.TestCase):
         self.assertEqual(relaxer.relax.call_count, 2)
 
 
-#Unittest.docx s. 13-14: 
+
     def test_read_only_properties(self) -> None:
         """ Test that read-only properties cannot be set. """
 
@@ -250,7 +250,7 @@ class TestSandpile(unittest.TestCase):
         with self.assertRaises(AttributeError):
             pile.neighbours = [[1], [0], [3], [2]]
 
-    # Unittest.docx, pp. 8-9; Phase2_2026.pdf, p. 5, section 3.4
+   
     def test_independent_lists(self) -> None:
         """ Test that modifying the returned lists does not affect the pile. """
 
