@@ -158,7 +158,7 @@ if __name__ == '__main__':
     print("Memory complexity: stack")
     print_memory_table(step2, stack_memory)
 
-    generate_plot("Step 2: 61 x 61 grid, doubling the grains",
+    generate_plot("61 x 61 grid, doubling the grains",
                   [grains for grains, size in step2], "Grains",
                   scan_times, stack_times, scan_memory, stack_memory)
 
@@ -178,7 +178,7 @@ if __name__ == '__main__':
     print("Memory complexity: stack")
     print_memory_table(step3, stack_memory)
 
-    generate_plot("Step 3: 1000 grains, doubling the grid size",
+    generate_plot("1000 grains, doubling the grid size",
                   [size for grains, size in step3], "Grid size",
                   scan_times, stack_times, scan_memory, stack_memory)
 
