@@ -123,5 +123,6 @@ class TestRelaxers(unittest.TestCase):
         number_of_lost_grains_stack  = StackRelaxer().relax(stack_pile.nodes)[1]
         self.assertEqual(number_of_lost_grains_scan, number_of_lost_grains_stack)
 
+
 if __name__ == "__main__":
     unittest.main()
