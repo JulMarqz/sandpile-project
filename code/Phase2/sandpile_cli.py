@@ -17,7 +17,7 @@ def main() -> None:
     while True:
         pile_type = input("Choose grid or random graph: ")
 
-        try:
+        try: # Command validation and error handling
             if pile_type == "grid":
                 rows = int(input("Enter number of rows: "))
                 columns = int(input("Enter number of columns: "))
@@ -38,7 +38,7 @@ def main() -> None:
             else:
                 print("Invalid choice. Please try again.")
 
-        except ValueError:
+        except ValueError: # Command validation and error handling
             print("Invalid value. Please try again.")
 
     relaxer = StackRelaxer()
@@ -54,7 +54,7 @@ def main() -> None:
         print(f"Centre node: {pile.centre_node}")
 
     while True:
-        command = input("Enter command: ").split()
+        command = input("Enter command: ").split() #Interactive CLI command input
 
         try:
             check_command(command, pile.size, pile_type)
