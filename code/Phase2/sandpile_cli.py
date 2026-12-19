@@ -1,4 +1,4 @@
-# sandpile_cli.py
+
 """Command-line interface for the sandpile simulation."""
 
 import random
@@ -11,13 +11,12 @@ from sandpile_support.view import SandpileView
 
 def main() -> None:
     """Run the sandpile simulation through the command-line interface.
-    Handle user commands and invalid input. Returns None.
-    """
+    Handle user commands and invalid input."""
 
     while True:
-        pile_type = input("Choose grid or random graph: ")
+        pile_type = input("Choose grid or random graph: ").strip().lower()
 
-        try: # Command validation and error handling
+        try:
             if pile_type == "grid":
                 rows = int(input("Enter number of rows: "))
                 columns = int(input("Enter number of columns: "))
@@ -29,8 +28,8 @@ def main() -> None:
                 mean_degree = float(input("Enter mean number of neighbours: "))
                 seed = int(input("Enter seed: "))
 
-                if num_nodes <= 0 or not 0 <= mean_degree <= num_nodes - 1:
-                    raise ValueError("Invalid graph parameters.")
+                if not 0 < mean_degree < float("inf"):
+                    raise ValueError("Invalid mean degree.")
 
                 pile = Sandpile.random_graph(num_nodes, mean_degree, seed)
                 break
@@ -38,7 +37,7 @@ def main() -> None:
             else:
                 print("Invalid choice. Please try again.")
 
-        except ValueError: # Command validation and error handling
+        except ValueError:
             print("Invalid value. Please try again.")
 
     relaxer = StackRelaxer()
@@ -54,7 +53,7 @@ def main() -> None:
         print(f"Centre node: {pile.centre_node}")
 
     while True:
-        command = input("Enter command: ").split() #Interactive CLI command input
+        command = input("Enter command: ").lower().split() # interactive CLI command input
 
         try:
             check_command(command, pile.size, pile_type)
@@ -70,11 +69,15 @@ def main() -> None:
             print_help()
 
         elif command == ["history"]:
-            history(topplings_history, grains_lost_history)
+            if topplings_history == []:
+                print("There is currently no history. Use 'run' or 'drop' first.")
+            else:
+                show_history(topplings_history, grains_lost_history)
 
         elif command[0] == "run":
             runN(pile, int(command[1]), relaxer, view,
                  topplings_history, grains_lost_history)
+            print("Finished running cycles.")
 
         elif command[0] == "drop" and len(command) == 2:
             dropN(pile, int(command[1]), relaxer, view,
@@ -93,19 +96,17 @@ def main() -> None:
                 pile = Sandpile.random_graph(num_nodes, mean_degree, seed)
 
             reset(topplings_history, grains_lost_history)
+            
             view = SandpileView(pile.positions, pile.thresholds, pile.neighbours)
             view.update(pile.heights, pile.grains_added,
                         pile.grains_lost, pile.topplings)
 
+            
+            print("Simulation has been reset.")
 
-# Command validation (Phase 2, p. 3, Section 3.1)
+# Command validation
 def check_command(command: list[str], size: int, pile_type: str) -> None:
-    """Check whether command is valid for a sandpile with
-    the given size and pile_type.
-
-    Return None if the command is valid.
-    Raise ValueError if the command or its values are invalid.
-    """
+    """Check whether command is valid for a sandpile with the given size and pile_type."""
    
     if not command:
         raise ValueError("Please enter a command.")
@@ -144,22 +145,25 @@ def check_command(command: list[str], size: int, pile_type: str) -> None:
 def runN(pile: Sandpile, n: int, relaxer: StackRelaxer,
          view: SandpileView, topplings_history: list[int],
          grains_lost_history: list[int]) -> None:
-    """Run n cycles on the given pile using the relaxer.
-    Add one grain to a random node in each cycle, record
-    topplings and lost grains in the history lists, and
-    update the view regularly.
-    Returns None.
-    """
+    """Add n grains to random nodes, relaxing after each grain. Record the history and update the view."""
 
+    # limit the number of view updates to at most 50
     step = max(1, (n + 49) // 50)
 
     for i in range(n):
-        pile.add_grain(random.randrange(pile.size))
+        
+        # choose random node and add one grain
+        node = random.randrange(pile.size)
+        pile.add_grain(node)
+
+        # relax pile
         topplings, lost = pile.relax(relaxer)
 
+        # record hisory 
         topplings_history.append(topplings)
         grains_lost_history.append(lost)
 
+        # update the view regularly and after the final cycle
         if (i + 1) % step == 0 or i == n - 1:
             view.update(pile.heights, pile.grains_added,
                         pile.grains_lost, pile.topplings)
@@ -168,11 +172,7 @@ def runN(pile: Sandpile, n: int, relaxer: StackRelaxer,
 def dropN(pile: Sandpile, n: int, relaxer: StackRelaxer,
           view: SandpileView, topplings_history: list[int],
           grains_lost_history: list[int]) -> None:
-    """Drop n grains on the centre node of the given grid.
-    Use the relaxer, update the view and record topplings
-    and lost grains in the history lists.
-    Returns None.
-    """
+    """Drop n grains on the centre node of the given grid."""
 
     dropN_NODE(pile, n, pile.centre_node, relaxer, view,
                topplings_history, grains_lost_history)
@@ -182,32 +182,32 @@ def dropN_NODE(pile: Sandpile, n: int, node: int,
                relaxer: StackRelaxer, view: SandpileView,
                topplings_history: list[int],
                grains_lost_history: list[int]) -> None:
-    """Drop n grains on the specified node of the given pile.
-    Add grains in steps, use the relaxer, update the view
-    and record topplings and lost grains in the history lists.
-    Returns None.
-    """
+    """Drop n grains on the specified node of the given pile."""
 
+    # calculate the batch size
     step = max(1, (n + 49) // 50)
 
     for i in range(0, n, step):
+        
+        # add grains in batches
         for _ in range(min(step, n - i)):
             pile.add_grain(node)
 
+        # relax pile
         topplings, lost = pile.relax(relaxer)
 
+        # record history
         topplings_history.append(topplings)
         grains_lost_history.append(lost)
 
+        # update view
         view.update(pile.heights, pile.grains_added,
                     pile.grains_lost, pile.topplings)
 
 
 def history(topplings_history: list[int],
             grains_lost_history: list[int]) -> None:
-    """Plot topplings and lost grains from the history lists.
-    Returns None.
-    """
+    """Plot topplings and lost grains from the history lists."""
 
     plt.figure()
 
@@ -227,7 +227,7 @@ def history(topplings_history: list[int],
 
 
 def print_help() -> None:
-    """Print the available commands. Returns None."""
+    """Print the available commands."""
 
     print("run N - Run N cycles with random grain additions.")
     print("drop N - Drop N grains on the centre node of a grid.")
@@ -240,7 +240,7 @@ def print_help() -> None:
 
 def reset(topplings_history: list[int],
           grains_lost_history: list[int]) -> None:
-    """Clear both history lists. Returns None."""
+    """Clear both history lists."""
 
     topplings_history.clear()
     grains_lost_history.clear()
