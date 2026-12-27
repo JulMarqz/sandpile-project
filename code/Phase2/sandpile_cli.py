@@ -1,13 +1,12 @@
-
 """Command-line interface for the sandpile simulation."""
 
 import random
-import math
 import matplotlib.pyplot as plt
 
 from sandpile import Sandpile
 from relaxers import Relaxer, ScanRelaxer, StackRelaxer
 from sandpile_support.view import SandpileView
+from validation import ask_float, ask_int, parse_command
 
 
 def main() -> None:
@@ -22,7 +21,7 @@ def main() -> None:
         parameters = ask_parameters(pile_type)
 
         try:
-            pile = build_pile(parameters)
+            pile = build_pile(pile_type, parameters)
             break
         except ValueError as error:
             print(error)
@@ -43,36 +42,36 @@ def main() -> None:
 
     # commands from user
     while True:
-        command = input("\nEnter command: ").strip().lower().split()
+        text = input("\nEnter command: ").strip().lower()
 
         try:
-            check_command(command, pile.size, pile_type)
+            command_name, n, node = parse_command(text, pile.size, pile_type) 
         except ValueError as error:
             print(error)
             continue
         
-        if command == ["quit"]:
+        if command_name == "quit":
             view.close()
             break
         
-        elif command == ["help"]:
+        elif command_name == "help":
             print_help()
 
-        elif command == ["history"]:
+        elif command_name == "history":
             show_history(topplings_history, grains_lost_history)
 
-        elif command[0] == "run":
-            runN(pile, int(command[1]), relaxer, view, topplings_history, grains_lost_history)
+        elif command_name == "run":
+            runN(pile, n, relaxer, view, topplings_history, grains_lost_history)
             print("Finished running cycles.")
 
-        elif command[0] == "drop" and len(command) == 2:
-            dropN(pile, int(command[1]), relaxer, view, topplings_history, grains_lost_history)
+        elif command_name == "drop" and pile_type == "grid":
+            dropN(pile, n, relaxer, view, topplings_history, grains_lost_history)
 
-        elif command[0] == "drop" and len(command) == 3:
-            dropN_NODE(pile, int(command[1]), int(command[2]), relaxer, view, topplings_history, grains_lost_history)
+        elif command_name == "drop":
+            dropN_NODE(pile, n, node, relaxer, view, topplings_history, grains_lost_history)
                 
-        elif command == ["reset"]:
-            pile, view = reset_pile(parameters, view)
+        elif command_name == "reset":
+            pile, view = reset_pile(pile_type, parameters, view)
             clear_history(topplings_history, grains_lost_history)
             print("Simulation has been reset.")
 
@@ -124,29 +123,6 @@ def ask_pile_type() -> str:
 
         print("Invalid choice. Type 'grid' or 'random graph'")
 
-def ask_int(label: str) -> int:
-    """keep asking until the user enters an integer"""
-
-    while True:
-        try:
-            return int(input(f"Enter {label}: ").strip())
-        except ValueError:
-            print(f"{label.capitalize()} must be an integer.")
-
-def ask_float(label: str) -> float:
-    """Keep asking until the user enters a finite number."""
-
-    while True:
-        try:
-            value = float(input(f"Enter {label}: "))
-
-            if not math.isfinite(value):
-                raise ValueError
-            return value
-
-        except ValueError:
-            print(f"{label.capitalize()} must be a finite number.")
-
 def ask_parameters(pile_type: str) -> tuple[int, int] | tuple[int, float, int]:
     """Ask for the parameters required to create the sandpile."""
         
@@ -156,7 +132,7 @@ def ask_parameters(pile_type: str) -> tuple[int, int] | tuple[int, float, int]:
 
         return rows, columns
 
-    else:
+    else: # if it is random 
         num_nodes = ask_int("number of nodes")
         mean_degree = ask_float("mean number of neighbours")
         seed = ask_int("seed")
@@ -186,17 +162,16 @@ def ask_relaxer() -> Relaxer:
         else:
             print("Invalid choice. Type 'stack' or 'scan'.")
 
-def build_pile(parameters: tuple[int, int] | tuple[int, float, int]) -> Sandpile:
+def build_pile(pile_type: str, parameters: tuple[int, int] | tuple[int, float, int]) -> Sandpile:
     """Create a sandpile using the given parameters."""
 
-    if len(parameters) == 2:
+    if pile_type == "grid":
         rows, columns = parameters
         return Sandpile.square_grid(rows, columns)
 
     else:
         num_nodes, mean_degree, seed = parameters
         return Sandpile.random_graph(num_nodes, mean_degree, seed)
-
 
 # view and reset functions
 def new_view(pile: Sandpile) -> SandpileView:
@@ -208,13 +183,13 @@ def new_view(pile: Sandpile) -> SandpileView:
 
     return view
 
-def reset_pile(parameters: tuple[int, int] | tuple[int, float, int],
+def reset_pile(pile_type: str, parameters: tuple[int, int] | tuple[int, float, int],
                view: SandpileView) -> tuple[Sandpile, SandpileView]:
     """Create a new empty sandpile and view using the same parameters."""
         
     view.close()
 
-    pile = build_pile(parameters)
+    pile = build_pile(pile_type, parameters)
     view = new_view(pile)
         
     return pile, view
@@ -225,60 +200,6 @@ def clear_history(topplings_history: list[int], grains_lost_history: list[int]) 
 
     topplings_history.clear()
     grains_lost_history.clear()
-
-
-# command validation
-def check_command(command: list[str], size: int, pile_type: str) -> None:
-    """Check whether command is valid. Raise ValueError if the commands or its arguments are invalid."""
-   
-    if not command:
-        raise ValueError("Please enter a command.")
-
-    check_arguments(command, pile_type)
-
-    if command[0] in ("run", "drop"):
-        check_values(command, size)
-
-def check_arguments(command: list[str], pile_type: str) -> None:
-    """Check the command name and number of arguments."""
-
-    if command[0] in ("quit", "help", "history", "reset"):
-        if len(command) != 1:
-            raise ValueError(f"Use {command[0]} without arguments.")
-
-    elif command[0] == "run":
-        if len(command) != 2:
-            raise ValueError("Use run N.")
-
-    elif command[0] == "drop":
-        if pile_type == "grid" and len(command) != 2:
-            raise ValueError("Use drop N for a grid.")
-
-        if pile_type == "random graph" and len(command) != 3:
-            raise ValueError("Use drop N NODE for a random graph.")
-
-    else:
-        raise ValueError("Invalid command. Type 'help'.")
-
-def check_values(command: list[str], size: int) -> None:
-    """Check the number of grains and the node index."""
-
-    try:
-        n = int(command[1]) 
-    except ValueError:
-        raise ValueError("N must be an integer.") from None
-
-    if n <= 0:
-        raise ValueError("N must be positive.")
-
-    if len(command) == 3:
-        try:
-            node = int(command[2])
-        except ValueError:
-            raise ValueError("The node number must be an integer.") from None
-
-        if node < 0 or node >= size:
-            raise ValueError(f"Node number must be between 0 and {size - 1}.")
 
 
 # simulation functions
