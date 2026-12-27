@@ -46,7 +46,7 @@ class ScanRelaxer(Relaxer):
                     nodes[nb].add_grain()
 
                 # continue from smallest neighbour, if it is less than than the current node
-                smallest_neighbour = min(node.neighbours)
+                smallest_neighbour = min(node.neighbours, default=i)
                 if smallest_neighbour < i:
                     i = smallest_neighbour
             else:
@@ -78,10 +78,9 @@ class StackRelaxer(Relaxer):
             if nodes[node].is_unstable:
                 stack.append(node)
 
-
         while len(stack) > 0:
             v = stack.pop() # removes and returns last element of list
-            node = nodes[v]
+            node = nodes[v] # store the node as current  
 
             while node.is_unstable:
                 number_of_lost_grains += node.topple()

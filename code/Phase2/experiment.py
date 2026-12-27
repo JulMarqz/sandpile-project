@@ -10,7 +10,7 @@ def sandpile_object(grains: int, size: int) -> Sandpile:
         size are the sides of the grid  """
     pile = Sandpile.square_grid(size, size)
     centre = pile.centre_node
-    [pile.add_grain(centre) for _ in range(grains)]  # add grains to center node.
+    for _ in range(grains): pile.add_grain(centre) # add grains to center node.
     return pile
 
 def random_graph_object(grains: int, size: int) -> Sandpile:
@@ -18,7 +18,7 @@ def random_graph_object(grains: int, size: int) -> Sandpile:
         Here size is number of nodes and not the sides of the grid """
     pile = Sandpile.random_graph(size, 6, seed=1)
     centre = pile.centre_node
-    [pile.add_grain(centre) for _ in range(grains)]
+    for _ in range(grains): pile.add_grain(centre) 
     return pile
 
 def time_complexity(relaxer: Relaxer, settings: list[tuple[int, int]], make_pile = sandpile_object) -> tuple[list, list, list]:

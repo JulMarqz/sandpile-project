@@ -264,7 +264,7 @@ def check_values(command: list[str], size: int) -> None:
     """Check the number of grains and the node index."""
 
     try:
-        n = int(command[1])
+        n = int(command[1]) 
     except ValueError:
         raise ValueError("N must be an integer.") from None
 
